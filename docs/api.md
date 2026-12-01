@@ -10,7 +10,15 @@
 
 *class* — `rafalmasiarek\DashboardKitRequestId\RequestIdAddon` · [source](https://github.com/rafalmasiarek/php-dashboard-kit-addon-request-id/blob/main/src/RequestIdAddon.php#L29)
 
-Dashboard Kit addon that wires per-request correlation ID logging. Registers RequestProcessor into every Monolog channel and adds RequestIdMiddleware as the outermost Slim middleware so every log entry carries request_id regardless of where it is written. Usage in public/index.php (after Dashboard::create(), before run()): RequestIdAddon::register($dashboard->getApp(), $dashboard->getContainer(), [ 'header' => 'X-Request-ID', ]); Configuration options: header (string) HTTP header to read/propagate. Default: X-Request-ID. Set to 'X-Amzn-Trace-Id' when running behind AWS ALB, or to the header your nginx/Caddy injects.
+Dashboard Kit addon that wires per-request correlation ID logging.
+
+Registers RequestProcessor into every Monolog channel and adds RequestIdMiddleware as the outermost Slim middleware so every log entry carries request_id regardless of where it is written.
+
+Usage in public/index.php (after Dashboard::create(), before run()):
+
+RequestIdAddon::register($dashboard->getApp(), $dashboard->getContainer(), [ 'header' => 'X-Request-ID', ]);
+
+Configuration options: header (string) HTTP header to read/propagate. Default: X-Request-ID. Set to 'X-Amzn-Trace-Id' when running behind AWS ALB, or to the header your nginx/Caddy injects.
 
 | Method | Visibility | Returns | Summary |
 |---|---|---|---|
@@ -27,7 +35,9 @@ Dashboard Kit addon that wires per-request correlation ID logging. Registers Req
 public static function register(App $app, ContainerInterface $container, array $config): void
 ```
 
-Registers the addon into an existing Dashboard application. Pushes RequestProcessor into all logger.* channels found in the container and adds RequestIdMiddleware as the outermost middleware layer.
+Registers the addon into an existing Dashboard application.
+
+Pushes RequestProcessor into all logger.* channels found in the container and adds RequestIdMiddleware as the outermost middleware layer.
 
 | Param | Type | Description |
 |---|---|---|
@@ -41,7 +51,9 @@ Registers the addon into an existing Dashboard application. Pushes RequestProces
 
 *class* — `rafalmasiarek\DashboardKitRequestId\RequestIdMiddleware` · [source](https://github.com/rafalmasiarek/php-dashboard-kit-addon-request-id/blob/main/src/RequestIdMiddleware.php#L20)
 
-PSR-15 middleware that assigns a correlation ID to every request. Reads the ID from the configured request header (default: X-Request-ID); generates a UUID v4 if the header is absent. Calls RequestProcessor::boot() so every Monolog record for the request carries the same ID. Propagates the resolved ID back to the caller via the same response header.
+PSR-15 middleware that assigns a correlation ID to every request.
+
+Reads the ID from the configured request header (default: X-Request-ID); generates a UUID v4 if the header is absent. Calls RequestProcessor::boot() so every Monolog record for the request carries the same ID. Propagates the resolved ID back to the caller via the same response header.
 
 implements `MiddlewareInterface`
 
@@ -114,7 +126,11 @@ Generates a random UUID v4.
 
 *class* — `rafalmasiarek\DashboardKitRequestId\RequestProcessor` · [source](https://github.com/rafalmasiarek/php-dashboard-kit-addon-request-id/blob/main/src/RequestProcessor.php#L18)
 
-Monolog processor that injects a per-request correlation ID into every log record. Populated per-request by calling boot() from RequestIdMiddleware. Log output example: req.id=550e8400-e29b-41d4-a716-446655440000  user_id=3  email=…
+Monolog processor that injects a per-request correlation ID into every log record.
+
+Populated per-request by calling boot() from RequestIdMiddleware.
+
+Log output example: req.id=550e8400-e29b-41d4-a716-446655440000  user_id=3  email=…
 
 | Property | Type | Visibility | Description |
 |---|---|---|---|
@@ -137,7 +153,9 @@ Monolog processor that injects a per-request correlation ID into every log recor
 public function boot(string $requestId, ServerRequestInterface $request): void
 ```
 
-Populates the correlation ID from the incoming request. Called once per request by RequestIdMiddleware.
+Populates the correlation ID from the incoming request.
+
+Called once per request by RequestIdMiddleware.
 
 | Param | Type | Description |
 |---|---|---|
@@ -174,7 +192,9 @@ Returns the current request_id, or an empty string when not yet set.
 public function __invoke(LogRecord $record): LogRecord
 ```
 
-Invoked by Monolog for every log record. Injects req.id into the record context. Log-call context takes priority — the processor only fills in the key if not already present.
+Invoked by Monolog for every log record.
+
+Injects req.id into the record context. Log-call context takes priority — the processor only fills in the key if not already present.
 
 | Param | Type | Description |
 |---|---|---|
