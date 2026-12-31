@@ -11,7 +11,10 @@ use Psr\Http\Server\RequestHandlerInterface;
  * PSR-15 middleware that assigns a correlation ID to every request.
  *
  * Reads the ID from the configured request header (default: X-Request-ID);
- * generates a UUID v4 if the header is absent. Calls RequestProcessor::boot()
+ * generates a UUID v4 if the header is absent or not a safe identifier
+ * (1-128 characters of A-Z, a-z, 0-9, '.', '_', ':', '-'). A client-supplied
+ * value ends up in every log line, so anything else — whitespace, newlines,
+ * control characters — would let a caller forge log entries. Calls RequestProcessor::boot()
  * so every Monolog record for the request carries the same ID. Propagates the
  * resolved ID back to the caller via the same response header.
  *
@@ -21,6 +24,9 @@ class RequestIdMiddleware implements MiddlewareInterface
 {
     /** @var string Default HTTP header name for the correlation ID. */
     private const DEFAULT_HEADER = 'X-Request-ID';
+
+    /** @var string Accepted shape for a client-supplied correlation ID. */
+    private const VALID_ID = '/^[A-Za-z0-9._:\-]{1,128}$/';
 
     /**
      * @param RequestProcessor $processor Monolog processor to boot with the resolved request ID.
@@ -42,7 +48,7 @@ class RequestIdMiddleware implements MiddlewareInterface
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
         $requestId = $request->getHeaderLine($this->header);
-        if ($requestId === '') {
+        if (preg_match(self::VALID_ID, $requestId) !== 1) {
             $requestId = $this->generateUuid();
         }
 
