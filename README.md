@@ -156,11 +156,11 @@ Pushes RequestProcessor into all logger.* channels found in the container and ad
 
 ## `RequestIdMiddleware`
 
-*class* — `rafalmasiarek\DashboardKitRequestId\RequestIdMiddleware` · [source](https://github.com/rafalmasiarek/php-dashboard-kit-addon-request-id/blob/main/src/RequestIdMiddleware.php#L20)
+*class* — `rafalmasiarek\DashboardKitRequestId\RequestIdMiddleware` · [source](https://github.com/rafalmasiarek/php-dashboard-kit-addon-request-id/blob/main/src/RequestIdMiddleware.php#L23)
 
 PSR-15 middleware that assigns a correlation ID to every request.
 
-Reads the ID from the configured request header (default: X-Request-ID); generates a UUID v4 if the header is absent. Calls RequestProcessor::boot() so every Monolog record for the request carries the same ID. Propagates the resolved ID back to the caller via the same response header.
+Reads the ID from the configured request header (default: X-Request-ID); generates a UUID v4 if the header is absent or not a safe identifier (1-128 characters of A-Z, a-z, 0-9, '.', '_', ':', '-'). A client-supplied value ends up in every log line, so anything else — whitespace, newlines, control characters — would let a caller forge log entries. Calls RequestProcessor::boot() so every Monolog record for the request carries the same ID. Propagates the resolved ID back to the caller via the same response header.
 
 implements `MiddlewareInterface`
 
@@ -177,7 +177,7 @@ implements `MiddlewareInterface`
 
 #### `RequestIdMiddleware __construct()`
 
-[source](https://github.com/rafalmasiarek/php-dashboard-kit-addon-request-id/blob/main/src/RequestIdMiddleware.php#L29)
+[source](https://github.com/rafalmasiarek/php-dashboard-kit-addon-request-id/blob/main/src/RequestIdMiddleware.php#L35)
 
 ```php
 public function __construct(RequestProcessor $processor, string $header)
@@ -195,7 +195,7 @@ public function __construct(RequestProcessor $processor, string $header)
 
 #### `RequestIdMiddleware process()`
 
-[source](https://github.com/rafalmasiarek/php-dashboard-kit-addon-request-id/blob/main/src/RequestIdMiddleware.php#L42)
+[source](https://github.com/rafalmasiarek/php-dashboard-kit-addon-request-id/blob/main/src/RequestIdMiddleware.php#L48)
 
 ```php
 public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
@@ -217,7 +217,7 @@ Boots the request context and passes the request to the next handler.
 
 #### `RequestIdMiddleware generateUuid()`
 
-[source](https://github.com/rafalmasiarek/php-dashboard-kit-addon-request-id/blob/main/src/RequestIdMiddleware.php#L60)
+[source](https://github.com/rafalmasiarek/php-dashboard-kit-addon-request-id/blob/main/src/RequestIdMiddleware.php#L66)
 
 ```php
 private function generateUuid(): string
