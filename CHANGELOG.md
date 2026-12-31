@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.0.1](https://github.com/rafalmasiarek/php-dashboard-kit-addon-request-id/compare/v2.0.0...v2.0.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* replace unsafe inbound request IDs with a generated one ([0cb46c5](https://github.com/rafalmasiarek/php-dashboard-kit-addon-request-id/commit/0cb46c513f6af20d666202301c784c80297a0286))
+* validate inbound X-Request-ID ([bce2d11](https://github.com/rafalmasiarek/php-dashboard-kit-addon-request-id/commit/bce2d11b41439d8daebca857d5bf9c8cc94aa5b3))
+
 ## [2.0.0](https://github.com/rafalmasiarek/php-dashboard-kit-addon-request-id/compare/v1.0.1...v2.0.0) (2026-12-31)
 
 
